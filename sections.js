@@ -269,6 +269,12 @@
     let k = 0; names.forEach(n => { if (!L.some(s => s.name.trim() == n)) { L.push({ id: uid(), name: n }); k++ } });
     save(); alert('تمت إضافة ' + k + ' اسم' + (names.length - k ? ' (وتخطي ' + (names.length - k) + ' مكرر)' : '') + ' إلى ' + secName[addSec]()); render();
   };
+  window.stAddGo = () => { addSec = stSec; addGo() };
+  const ovs = window.vStuHub;
+  window.vStuHub = function () {
+    const h = ovs(), add = `<div class="card"><b>➕ إضافة أسماء إلى ${esc(secName[stSec]())}</b><textarea id="ab" placeholder="اكتب الأسماء، كل اسم في سطر" style="margin-top:8px"></textarea><button class="btn g" style="width:100%;margin-top:8px" onclick="stAddGo()">+ إضافة</button></div>`;
+    return h.replace('<input placeholder="🔍', add + '<input placeholder="🔍');
+  };
   window.addSesGo = () => { const d = $('#nd').value; if (!d) return; const ex = S.ses.some(s => s.date == d); addSes(); alert(ex ? 'هذا التاريخ مضاف من قبل' : 'تمت إضافة الدرس') };
   window.mAddSGo = () => { const n0 = MQ().ses.length; mAddS(); alert(MQ().ses.length > n0 ? 'تمت إضافة الجلسة' : 'هذه الجلسة مضافة من قبل أو التاريخ ناقص') };
   window.vAdd = function () {
