@@ -160,8 +160,10 @@
     const ims = [...document.querySelectorAll('#ov img')]; if (!ims.length) return;
     const d = new Date().toISOString().slice(0, 10);
     for (let i = 0; i < ims.length; i++) {
-      const a = document.createElement('a'); a.href = ims[i].src; a.download = 'drosi-' + d + (ims.length > 1 ? '-p' + (i + 1) : '') + '.png'; document.body.appendChild(a); a.click(); a.remove();
-      await new Promise(r => setTimeout(r, 600));
+      const bl = await (await fetch(ims[i].src)).blob(), u = URL.createObjectURL(bl);
+      const a = document.createElement('a'); a.href = u; a.download = 'drosi-' + d + '-p' + (i + 1) + '.png'; a.style.display = 'none'; document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(u) }, 20000);
+      await new Promise(r => setTimeout(r, 1200));
     }
   }
   window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
