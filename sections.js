@@ -148,9 +148,58 @@
   // ---------- التنقل والعناوين ----------
   window.nav = function () {
     const t = [['dash', '🏠', 'الرئيسية'], ['att', '✅', 'الحضور'], ['wird', '📿', 'الورد المجمع'], ['mq', '📗', 'الماهر'], ['stu', '👥', 'الطلاب'], ['rep', '📊', 'التقارير'], ['set', '⚙️', 'الإعدادات']];
-    $('#nav').innerHTML = '<div class="br"><b>📖</b><span>سجل حضور الدروس</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
+    $('#nav').innerHTML = '<div class="br"><b>📖</b><span>دروسي</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
   };
   const oh = window.head;
   window.head = function () { oh(); if (tab == 'mq') { const M = MQ(); $('#h1').textContent = M.name; $('#h2').textContent = M.mosque } };
   window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, att: vAtt, wird: vWird, mq: vMq, stu: vStu, rep: vRep, set: vSet })[tab]() };
+
+  // ---------- الرئيسية العامة: دروسي ----------
+  const st2 = document.createElement('style');
+  st2.textContent = 'body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif!important;font-size:16px!important;font-weight:400}header h1 small{display:block;font-size:14px;font-weight:300;opacity:.92;margin-top:4px}.hero{border-radius:28px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,var(--bl),var(--bl2));box-shadow:var(--sh);position:relative;overflow:hidden;margin-bottom:14px}.hero::after{content:"";position:absolute;left:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(#ffffff45,transparent 70%)}.hero b{font-size:21px;font-weight:600;display:block;position:relative;z-index:1}.hero span{font-size:14px;font-weight:300;opacity:.92;position:relative;z-index:1}.tiles{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.tile{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:14px 16px;box-shadow:var(--sh);cursor:pointer;border:0;font:inherit;color:var(--tx);text-align:start;width:100%;transition:transform .15s}.tile:active{transform:scale(.97)}.tile i{font-style:normal;font-size:26px;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--soft,#eef1f6)}.tile div{flex:1;min-width:0}.tile strong{display:block;font-size:16px;font-weight:600}.tile em{font-style:normal;font-size:13px;font-weight:300;color:var(--mut)}.tile u{text-decoration:none;color:var(--mut);font-size:22px}.sec-t{font-size:15px;font-weight:600;color:var(--mut);margin:6px 4px 10px}';
+  st2.textContent += 'button,[onclick],a,select,summary,label[for],input[type=checkbox],input[type=radio],input[type=date],input[type=file],.st,.tile,.cn,nav button,#tb,.seg button,.btn,.pill,[role=button]{cursor:pointer}';
+  document.head.appendChild(st2);
+  document.title = 'دروسي';
+  const od = window.vDash;
+  window.vDash = function () {
+    const M = MQ(), W = (S.wstu || []).length, C = S.set.course || 'الدورة';
+    const tile = (ic, t, sub, tb) => `<button class="tile" onclick="go('${tb}')"><i>${ic}</i><div><strong>${esc(t)}</strong><em>${esc(sub)}</em></div><u>‹</u></button>`;
+    const mosque = M.mosque ? ' • ' + M.mosque : '';
+    return `<div class="hero"><b>أهلاً بك في دروسي 🌿</b><span>حضورك وورِدك ودروسك في مكان واحد، وكل خطوة تُحسب لك</span></div>`
+      + `<div class="sec-t">📚 دروسي</div><div class="tiles">`
+      + tile('📅', C, S.stu.length + ' طالب • ' + S.ses.length + ' جلسة', 'att')
+      + tile('📗', M.name || 'الماهر بالقرآن', M.stu.length + ' طالب • ' + M.ses.length + ' جلسة' + mosque, 'mq')
+      + `</div><div class="sec-t">📿 الورد المجمع</div><div class="tiles">`
+      + tile('📿', wn(), W + ' من الأعضاء', 'wird')
+      + `</div><div class="sec-t">📊 نظرة على ${esc(C)}</div>` + od();
+  };
+  const oh2 = window.head;
+  window.head = function () { oh2(); if (tab == 'dash') { $('#h1').innerHTML = 'دروسي<small>كل درس.. نور في طريقك ✨</small>'; $('#h2').textContent = '' } };
+
+  // ---------- دروسي تضم الدورتين، والورد المجمع لوحده ----------
+  let dsSec = 'c', dsSub = 'att';
+  const SUBS = { att: () => vAtt(), stu: () => vStu(), rep: () => vRep() };
+  const segH = (arr, cur, fn) => `<div class="seg">${arr.map(t => `<button class="${cur == t[0] ? 'on' : ''}" onclick="${fn}('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+  window.dsSec_ = v => { dsSec = v; render() };
+  window.dsSub_ = v => { dsSub = v; render() };
+  window.go = function (t) { if (t == 'mq') { dsSec = 'mq'; tab = 'ds' } else if (SUBS[t]) { dsSec = 'c'; dsSub = t; tab = 'ds' } else tab = t; render() };
+  window.vDs = function () {
+    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (MQ().name || 'الماهر')]], dsSec, 'dsSec_');
+    if (dsSec == 'mq') return top + vMq();
+    return top + segH([['att', '✅ الحضور'], ['stu', '👥 الطلاب'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + SUBS[dsSub]();
+  };
+  window.tg = function (id) { const a = S.att[cur] = S.att[cur] || {}; a[id] = a[id] !== true; save(); render() };
+  window.nav = function () {
+    const t = [['dash', '🏠', 'الرئيسية'], ['ds', '📚', 'دروسي'], ['wird', '📿', 'الورد المجمع'], ['set', '⚙️', 'الإعدادات']];
+    $('#nav').innerHTML = '<div class="br"><b>📖</b><span>دروسي</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
+  };
+  const oh3 = window.head;
+  window.head = function () {
+    oh3();
+    if (tab == 'ds') {
+      if (dsSec == 'mq') { const M = MQ(); $('#h1').textContent = M.name; $('#h2').textContent = M.mosque }
+      else { $('#h1').textContent = S.set.course || 'الدورة'; $('#h2').textContent = S.set.sheikh || 'دروسي' }
+    }
+  };
+  window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStu, rep: vRep, set: vSet })[tab]() };
 })();
