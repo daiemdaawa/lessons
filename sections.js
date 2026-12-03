@@ -108,47 +108,61 @@
     return 'كل خطوة تُحسب لك، ننتظرك 🤍';
   }
   function listImg(o) {
-    const n = o.rows.length, W = 1600, F0 = 'Tahoma,Arial', PH = n ? 540 : 40, rh = 124, H = 300 + PH + n * rh + 150, R = W - 50, WD = o.wird ? 'رفع' : 'حضر';
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.direction = 'rtl';
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-    const g = x.createLinearGradient(0, 0, W, 300); g.addColorStop(0, S.set.color || '#0a3d91'); g.addColorStop(1, '#1565d8'); x.fillStyle = g; x.fillRect(0, 0, W, 300);
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 64px ' + F0; x.fillText(o.T, W / 2, 125, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 205, W - 120);
-    x.font = 'bold 36px ' + F0; x.fillText(WD + ' من أصل ' + o.tot + ' ' + (o.wird ? 'أسبوع' : 'جلسة') + ' حسب الفلتر', W / 2, 263, W - 120);
-    const pb = 300 + PH - 30, pw = 480, gp = 30;
-    [[0, W / 2, 450, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 380, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 340, '#c77d3a', '🥉']].forEach(p => {
-      const r = o.rows[p[0]]; if (!r) return; const t = pb - p[2];
-      x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, t, pw, p[2], [30, 30, 8, 8]); x.fill();
-      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '72px ' + F0; x.fillText(p[4], p[1], t + 90);
-      x.font = 'bold 44px ' + F0; x.fillText(r.n, p[1], t + 158, pw - 40);
-      x.font = '36px ' + F0; x.fillText(WD + ' ' + r.c + ' من أصل ' + o.tot, p[1], t + 215, pw - 40);
-      x.font = 'bold 38px ' + F0; x.fillText(r.p + '%', p[1], t + 270, pw - 40);
-    });
-    const top = 300 + PH;
-    o.rows.forEach((r, i) => {
-      const y = top + i * rh, col = r.p >= 75 ? '#1e9e5a' : r.p >= 40 ? '#f59e0b' : '#d92d2d';
-      if (i % 2 == 0) { x.fillStyle = '#eef3fc'; x.fillRect(30, y, W - 60, rh) }
-      x.fillStyle = '#0a3d91'; x.beginPath(); x.arc(R - 36, y + rh / 2, 32, 0, 7); x.fill();
-      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 32px ' + F0; x.fillText(i + 1, R - 36, y + rh / 2 + 11);
-      x.fillStyle = '#14213d'; x.textAlign = 'right'; x.font = 'bold 44px ' + F0; x.fillText(r.n, R - 96, y + 55, 780);
-      x.fillStyle = col; x.font = '31px ' + F0; x.fillText(phrase(r.p, r.c, o.wird), R - 96, y + 100, 780);
-      x.fillStyle = col; x.beginPath(); x.roundRect(60, y + 28, 190, 68, 34); x.fill();
-      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 36px ' + F0; x.fillText(r.p + '%', 155, y + 74);
-      x.fillStyle = '#14213d'; x.font = 'bold 38px ' + F0; x.fillText(WD + ' ' + r.c + ' من ' + o.tot, 435, y + 74, 330);
-    });
-    x.fillStyle = '#1e9e5a'; x.fillRect(0, H - 110, W, 110); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '34px ' + F0;
-    x.fillText('دروسي • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + ' • ' + n + ' اسم • ' + o.tot + (o.wird ? ' أسبوع' : ' جلسة'), W / 2, H - 42);
-    $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» أو اضغط مطولاً عليها</p><img src="${c.toDataURL('image/png')}"><br><br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
+    const n = o.rows.length, W = 1600, F0 = 'Tahoma,Arial', rh = 124, PER = 15, R = W - 50, WD = o.wird ? 'رفع' : 'حضر', NP = Math.max(1, Math.ceil(n / PER)), imgs = [];
+    for (let pg = 0; pg < NP; pg++) {
+      const rows = o.rows.slice(pg * PER, (pg + 1) * PER), first = pg == 0, HH = first ? 300 : 190, PH = first && n ? 540 : 0, H = HH + PH + rows.length * rh + 110;
+      const SC = Math.max(1, Math.min(2, Math.sqrt(16e6 / (W * H))));
+      const c = document.createElement('canvas'); c.width = Math.round(W * SC); c.height = Math.round(H * SC); const x = c.getContext('2d'); x.scale(SC, SC); x.direction = 'rtl';
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      const g = x.createLinearGradient(0, 0, W, HH); g.addColorStop(0, S.set.color || '#0a3d91'); g.addColorStop(1, '#1565d8'); x.fillStyle = g; x.fillRect(0, 0, W, HH);
+      x.fillStyle = '#fff'; x.textAlign = 'center';
+      if (first) {
+        x.font = 'bold 64px ' + F0; x.fillText(o.T, W / 2, 125, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 205, W - 120);
+        x.font = 'bold 36px ' + F0; x.fillText(WD + ' من أصل ' + o.tot + ' ' + (o.wird ? 'أسبوع' : 'جلسة') + ' حسب الفلتر', W / 2, 263, W - 120);
+        const pb = HH + PH - 30, pw = 480, gp = 30;
+        [[0, W / 2, 450, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 380, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 340, '#c77d3a', '🥉']].forEach(p => {
+          const r = o.rows[p[0]]; if (!r) return; const t = pb - p[2];
+          x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, t, pw, p[2], [30, 30, 8, 8]); x.fill();
+          x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '72px ' + F0; x.fillText(p[4], p[1], t + 90);
+          x.font = 'bold 44px ' + F0; x.fillText(r.n, p[1], t + 158, pw - 40);
+          x.font = '36px ' + F0; x.fillText(WD + ' ' + r.c + ' من أصل ' + o.tot, p[1], t + 215, pw - 40);
+          x.font = 'bold 38px ' + F0; x.fillText(r.p + '%', p[1], t + 270, pw - 40);
+        });
+      } else {
+        x.font = 'bold 56px ' + F0; x.fillText(o.T, W / 2, 85, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 140, W - 120);
+        x.font = 'bold 34px ' + F0; x.fillText('صفحة ' + (pg + 1) + ' من ' + NP, W / 2, 175);
+      }
+      const top = HH + PH;
+      rows.forEach((r, i) => {
+        const y = top + i * rh, col = r.p >= 75 ? '#1e9e5a' : r.p >= 40 ? '#f59e0b' : '#d92d2d';
+        if (i % 2 == 0) { x.fillStyle = '#eef3fc'; x.fillRect(30, y, W - 60, rh) }
+        x.fillStyle = '#0a3d91'; x.beginPath(); x.arc(R - 36, y + rh / 2, 32, 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 32px ' + F0; x.fillText(pg * PER + i + 1, R - 36, y + rh / 2 + 11);
+        x.fillStyle = '#14213d'; x.textAlign = 'right'; x.font = 'bold 44px ' + F0; x.fillText(r.n, R - 96, y + 55, 780);
+        x.fillStyle = col; x.font = '31px ' + F0; x.fillText(phrase(r.p, r.c, o.wird), R - 96, y + 100, 780);
+        x.fillStyle = col; x.beginPath(); x.roundRect(60, y + 28, 190, 68, 34); x.fill();
+        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 36px ' + F0; x.fillText(r.p + '%', 155, y + 74);
+        x.fillStyle = '#14213d'; x.font = 'bold 38px ' + F0; x.fillText(WD + ' ' + r.c + ' من ' + o.tot, 435, y + 74, 330);
+      });
+      x.fillStyle = '#1e9e5a'; x.fillRect(0, H - 110, W, 110); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '34px ' + F0;
+      x.fillText('دروسي • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + ' • ' + n + ' اسم • ' + o.tot + (o.wird ? ' أسبوع' : ' جلسة') + (NP > 1 ? ' • صفحة ' + (pg + 1) + ' من ' + NP : ''), W / 2, H - 42);
+      imgs.push(c.toDataURL('image/png'));
+    }
+    $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» لتنزيل ${NP > 1 ? 'كل الصفحات' : 'الصورة'} على الجهاز</p>${imgs.map(s => `<img src="${s}" style="margin-bottom:12px">`).join('')}<br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
     addSave();
   }
   // ---------- حفظ الصورة بلمسة واحدة ----------
   function addSave() {
     const m = $('#ov .md'); if (!m || m.querySelector('.sv')) return;
-    const b = document.createElement('button'); b.className = 'btn g sv'; b.style.cssText = 'width:100%;margin-bottom:10px'; b.textContent = '💾 حفظ الصورة'; b.onclick = saveImg; m.insertBefore(b, m.querySelector('img'));
+    const b = document.createElement('button'); b.className = 'btn g sv'; b.style.cssText = 'width:100%;margin-bottom:10px'; b.textContent = document.querySelectorAll('#ov img').length > 1 ? '💾 حفظ كل الصفحات (' + document.querySelectorAll('#ov img').length + ')' : '💾 حفظ الصورة'; b.onclick = saveImg; m.insertBefore(b, m.querySelector('img'));
   }
   async function saveImg() {
-    const im = $('#ov img'); if (!im) return;
-    const bl = await (await fetch(im.src)).blob(), f = new File([bl], 'حضور.png', { type: 'image/png' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'drosi-' + new Date().toISOString().slice(0,10) + '.png'; document.body.appendChild(a); a.click(); a.remove();
+    const ims = [...document.querySelectorAll('#ov img')]; if (!ims.length) return;
+    const d = new Date().toISOString().slice(0, 10);
+    for (let i = 0; i < ims.length; i++) {
+      const a = document.createElement('a'); a.href = ims[i].src; a.download = 'drosi-' + d + (ims.length > 1 ? '-p' + (i + 1) : '') + '.png'; document.body.appendChild(a); a.click(); a.remove();
+      await new Promise(r => setTimeout(r, 600));
+    }
   }
   window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
   ['sheetImg', 'img'].forEach(nm => { const o = window[nm]; if (typeof o == 'function') window[nm] = function () { const r = o.apply(this, arguments); addSave(); return r } });
