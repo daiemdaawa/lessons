@@ -148,7 +148,7 @@
       x.fillText('دروسي • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + (NP > 1 ? ' • صفحة ' + (pg + 1) + ' من ' + NP : ''), W / 2, H - 42);
       imgs.push(c.toDataURL('image/png'));
     }
-    $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» لتنزيل ${NP > 1 ? 'كل الصفحات' : 'الصورة'} على الجهاز</p>${imgs.map(s => `<img src="${s}" style="margin-bottom:12px">`).join('')}<br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
+    $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» لتنزيل ${NP > 1 ? 'كل الصفحات' : 'الصورة'} على الجهاز</p>${imgs.map((s, i) => `<img src="${s}" style="margin-bottom:6px">` + (NP > 1 ? `<button class="btn g" style="width:100%;margin-bottom:14px" onclick="saveOne(${i})">💾 حفظ صفحة ${i + 1} من ${NP}</button>` : '')).join('')}<br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
     addSave();
   }
   // ---------- حفظ الصورة بلمسة واحدة ----------
@@ -156,15 +156,18 @@
     const m = $('#ov .md'); if (!m || m.querySelector('.sv')) return;
     const b = document.createElement('button'); b.className = 'btn g sv'; b.style.cssText = 'width:100%;margin-bottom:10px'; b.textContent = document.querySelectorAll('#ov img').length > 1 ? '💾 حفظ كل الصفحات (' + document.querySelectorAll('#ov img').length + ')' : '💾 حفظ الصورة'; b.onclick = saveImg; m.insertBefore(b, m.querySelector('img'));
   }
-  async function saveImg() {
-    const ims = [...document.querySelectorAll('#ov img')]; if (!ims.length) return;
+  async function dl(i) {
+    const ims = [...document.querySelectorAll('#ov img')]; if (!ims[i]) return;
     const d = new Date().toISOString().slice(0, 10);
-    for (let i = 0; i < ims.length; i++) {
-      const bl = await (await fetch(ims[i].src)).blob(), u = URL.createObjectURL(bl);
-      const a = document.createElement('a'); a.href = u; a.download = 'drosi-' + d + '-p' + (i + 1) + '.png'; a.style.display = 'none'; document.body.appendChild(a); a.click();
-      setTimeout(() => { a.remove(); URL.revokeObjectURL(u) }, 20000);
-      await new Promise(r => setTimeout(r, 1200));
-    }
+    const bl = await (await fetch(ims[i].src)).blob(), u = URL.createObjectURL(bl);
+    const a = document.createElement('a'); a.href = u; a.download = 'drosi-' + d + '-p' + (i + 1) + '.png'; a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(u) }, 20000);
+  }
+  window.saveOne = i => dl(i);
+  async function saveImg() {
+    const n = document.querySelectorAll('#ov img').length;
+    for (let i = 0; i < n; i++) { await dl(i); await new Promise(r => setTimeout(r, 1500)) }
+    if (n > 1) alert('لو صفحة لم تنزل، اضغط زر «حفظ صفحة» تحت صورتها');
   }
   window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
   ['sheetImg', 'img'].forEach(nm => { const o = window[nm]; if (typeof o == 'function') window[nm] = function () { const r = o.apply(this, arguments); addSave(); return r } });
