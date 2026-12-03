@@ -173,6 +173,7 @@
     if (n > 1) alert('لو صفحة لم تنزل، اضغط زر «حفظ صفحة» تحت صورتها');
   }
   window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
+  window.iw = function () { window.sheetImg(wSheet()) };
   ['sheetImg', 'img'].forEach(nm => { const o = window[nm]; if (typeof o == 'function') window[nm] = function () { const r = o.apply(this, arguments); addSave(); return r } });
 
   // ---------- التنقل والعناوين ----------
