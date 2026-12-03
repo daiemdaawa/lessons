@@ -312,6 +312,20 @@
     const o = window[nm]; if (typeof o != 'function') return;
     window[nm] = function (v) { const a = arguments, t = this; window.cfm(v ? 'هل تريد تسجيل <u>الكل</u> حاضرين؟' : 'هل أنت متأكد من <u>مسح</u> الحضور كله لهذا اليوم؟<br><small style="font-weight:400">لن تستطيع التراجع</small>', () => o.apply(t, a), !v) };
   });
+  const stF = document.createElement('style');
+  stF.textContent = '.fp{margin-top:12px}.fh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.fh .ar{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--soft,#eef1f6);color:var(--tx,#14213d);font-size:24px;font-weight:700;cursor:pointer;transition:transform .15s}.fh .ar:active{transform:scale(.9)}.fh .ar:disabled{opacity:.3;cursor:default}.fh .ti{flex:1;text-align:center;line-height:1.5}.fh .ti b{display:block;font-size:19px;font-weight:600}.fh .ti span{font-size:14px;color:var(--mut,#6b7794)}.fs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.fs::-webkit-scrollbar{display:none}.fc{flex:none;min-width:78px;scroll-snap-align:center;border:0;border-radius:20px;padding:10px 6px;background:var(--soft,#eef1f6);color:var(--tx,#14213d);font:inherit;text-align:center;cursor:pointer;position:relative;transition:transform .15s}.fc:active{transform:scale(.95)}.fc i{display:block;font-style:normal;font-size:22px;font-weight:700;line-height:1.2}.fc em{display:block;font-style:normal;font-size:12px;opacity:.85}.fc small{display:block;font-size:11px;opacity:.7;margin-top:2px}.fc.on{background:linear-gradient(135deg,var(--bl,#0a3d91),var(--bl2,#1565d8));color:#fff;box-shadow:0 6px 16px #1565d855}.fc.fu{opacity:.55}.fc.fo{opacity:.45;text-decoration:line-through}.fc.nw::after{content:"";position:absolute;top:7px;left:9px;width:8px;height:8px;border-radius:50%;background:#1e9e5a}';
+  document.head.appendChild(stF);
+  const hp = d => { const o = {}; HL.formatToParts(new Date(d + 'T12:00:00Z')).forEach(p => o[p.type] = p.value); return o };
+  const ovW = window.vWird;
+  window.wpick = d => { curF = d; render() };
+  window.wstep = k => { const all = fridays(curY()), i = all.indexOf(curF) + k; if (i >= 0 && i < all.length) { curF = all[i]; render() } };
+  window.vWird = function () {
+    const h = ovW(), y = curY(), all = fridays(y), off = S.wo || {}, t = today();
+    const nowF = [...all].reverse().find(d => d <= t) || all[0], i = all.indexOf(curF), c = hp(curF);
+    const picker = '<div class="fp"><div class="fh"><button class="ar" onclick="wstep(1)" ' + (i >= all.length - 1 ? 'disabled' : '') + '>›</button><div class="ti"><b>الجمعة ' + c.day + ' ' + c.month + '</b><span>' + c.year + ' هـ • ' + curF.replace(/-/g, '/') + ' • الجمعة ' + (i + 1) + ' من ' + all.length + (off[curF] ? ' • إجازة' : '') + '</span></div><button class="ar" onclick="wstep(-1)" ' + (i <= 0 ? 'disabled' : '') + '>‹</button></div><div class="fs" id="wfs">' + all.map(d => { const q = hp(d), g = d.split('-'); return '<button class="fc ' + (d == curF ? 'on ' : '') + (d > t ? 'fu ' : '') + (off[d] ? 'fo ' : '') + (d == nowF ? 'nw' : '') + '" onclick="wpick(\'' + d + '\')"><em>الجمعة</em><i>' + q.day + '</i><em>' + q.month + '</em><small>' + +g[2] + '/' + +g[1] + '</small></button>' }).join('') + '</div></div>';
+    return h.replace(/<div class="row" style="margin-top:10px"><select onchange="curF=this\.value;render\(\)">[\s\S]*?<\/select>(<button[\s\S]*?<\/button>)<\/div>/, (m, b) => picker + '<div class="row" style="margin-top:6px">' + b + '</div>');
+  };
+  window.wScroll = () => { const e = document.getElementById('wfs'); if (e) { const s = e.querySelector('.on'); if (s) s.scrollIntoView({ inline: 'center', block: 'nearest' }) } };
   const oh4 = window.head;
   window.head = function () {
     oh4();
@@ -322,5 +336,5 @@
     const m = $('#main');
     if (tab == 'wird') { const wb = $('#wbulk'); if (wb && wb.closest('.card')) wb.closest('.card').remove(); m.querySelectorAll('[onclick="wImp()"]').forEach(b => b.remove()) }
   }
-  window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStuHub, add: vAdd, rep: vRep, set: vSet })[tab](); cleanUp() };
+  window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStuHub, add: vAdd, rep: vRep, set: vSet })[tab](); cleanUp(); setTimeout(wScroll, 50) };
 })();
