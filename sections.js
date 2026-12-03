@@ -150,8 +150,7 @@
   async function saveImg() {
     const im = $('#ov img'); if (!im) return;
     const bl = await (await fetch(im.src)).blob(), f = new File([bl], 'حضور.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name == 'AbortError') return } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'حضور.png'; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'drosi-' + new Date().toISOString().slice(0,10) + '.png'; document.body.appendChild(a); a.click(); a.remove();
   }
   window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
   ['sheetImg', 'img'].forEach(nm => { const o = window[nm]; if (typeof o == 'function') window[nm] = function () { const r = o.apply(this, arguments); addSave(); return r } });
