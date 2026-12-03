@@ -300,21 +300,27 @@
     S.xc = S.xc || []; if (S.xc.some(c => c.name.trim() == n)) { alert('يوجد دورة بنفس الاسم'); return }
     const x = { id: uid(), name: n, mosque: m, stu: [], ses: [], att: {} }; S.xc.push(x); save(); addSec = 'x_' + x.id; alert('تم إنشاء الدورة، تجدها في دروسي والطلاب والرئيسية'); render();
   };
-  const ovAdd = window.vAdd;
-  window.vAdd = function () { return ovAdd() + `<div class="card"><b>🆕 دورة جديدة</b><br><br><label>اسم الدورة</label><input id="xn" placeholder="مثال: دورة التجويد"><br><br><label>اسم المسجد</label><input id="xm" placeholder="مثال: مسجد النور"><br><br><button class="btn g" style="width:100%" onclick="xcNew()">➕ إنشاء الدورة</button></div>` };
+  window.vAdd = function () { return `<div class="card"><b>🆕 دورة جديدة</b><br><br><label>اسم الدورة</label><input id="xn" placeholder="مثال: دورة التجويد"><br><br><label>اسم المسجد</label><input id="xm" placeholder="مثال: مسجد النور"><br><br><button class="btn g" style="width:100%" onclick="xcNew()">➕ إنشاء الدورة</button></div>` };
   const ohx = window.head;
   window.head = function () { ohx(); if (tab == 'ds' && String(dsSec).startsWith('x_')) { const M = MQ(); $('#h1').textContent = M.name; $('#h2').textContent = M.mosque || 'دروسي' } };
+  window.cfm = (msg, fn, danger) => {
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:#000a;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div style="background:var(--card,#fff);color:var(--tx,#14213d);border-radius:24px;padding:24px 20px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px #0008"><div style="font-size:42px;margin-bottom:8px">' + (danger ? '⚠️' : '❓') + '</div><b style="font-size:18px;line-height:1.7;display:block;margin-bottom:18px">' + msg + '</b><div style="display:flex;gap:10px"><button id="cfy" style="flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:' + (danger ? '#d92d2d' : '#1e9e5a') + '">أوكي، تمام</button><button id="cfn" style="flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;cursor:pointer;background:var(--soft,#eef1f6);color:var(--tx,#14213d)">إلغاء</button></div></div>';
+    document.body.appendChild(d); d.querySelector('#cfy').onclick = () => { d.remove(); fn() }; d.querySelector('#cfn').onclick = () => d.remove();
+  };
+  [['mAll', 'الماهر / الدورة الجديدة'], ['allAtt', 'مالايسع'], ['wAll', 'الورد']].forEach(([nm, who]) => {
+    const o = window[nm]; if (typeof o != 'function') return;
+    window[nm] = function (v) { const a = arguments, t = this; window.cfm(v ? 'هل تريد تسجيل <u>الكل</u> حاضرين؟' : 'هل أنت متأكد من <u>مسح</u> الحضور كله لهذا اليوم؟<br><small style="font-weight:400">لن تستطيع التراجع</small>', () => o.apply(t, a), !v) };
+  });
   const oh4 = window.head;
   window.head = function () {
     oh4();
     if (tab == 'stu') { $('#h1').textContent = 'الطلاب'; $('#h2').textContent = 'كل قسم وطلابه' }
-    if (tab == 'add') { $('#h1').textContent = 'إضافة دورة'; $('#h2').textContent = 'درس أو جلسة جديدة في القسم الذي تختاره' }
+    if (tab == 'add') { $('#h1').textContent = 'إضافة دورة'; $('#h2').textContent = 'أنشئ دورة جديدة باسمها ومسجدها' }
   };
   function cleanUp() {
     const m = $('#main');
     if (tab == 'wird') { const wb = $('#wbulk'); if (wb && wb.closest('.card')) wb.closest('.card').remove(); m.querySelectorAll('[onclick="wImp()"]').forEach(b => b.remove()) }
-    if (tab == 'ds' && dsSec == 'c') { const nd = $('#nd'); if (nd) { const row = nd.closest('.row'), card = row.parentElement; row.remove(); if (!card.children.length) card.remove() } }
-    if (tab == 'ds' && (dsSec == 'mq' || String(dsSec).startsWith('x_'))) { const mh = $('#mh'); if (mh) { const card = mh.closest('.card'); const lb = card.querySelector('label'); if (lb) lb.remove(); mh.remove(); const md = $('#md'); if (md) md.closest('.row').remove(); if (!card.children.length) card.remove() } }
   }
   window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStuHub, add: vAdd, rep: vRep, set: vSet })[tab](); cleanUp() };
 })();
