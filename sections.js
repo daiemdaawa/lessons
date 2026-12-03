@@ -224,4 +224,68 @@
     }
   };
   window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStu, rep: vRep, set: vSet })[tab]() };
+  // ---------- الطلاب والإضافة في أماكن مستقلة + فلتر الحاضرين فقط ----------
+  delete SUBS.stu;
+  let ONLY = false, stSec = 'c', stq = '', addKind = 's', addSec = 'c';
+  const orank = rank, omr = mrank;
+  window.rank = function () { const r = orank.apply(this, arguments); return ONLY ? r.filter(s => s.c > 0) : r };
+  mrank = function () { const r = omr.apply(this, arguments); return ONLY ? r.filter(s => s.c > 0) : r };
+  window.onlyT = () => { ONLY = !ONLY; render() };
+  const onlyBar = () => `<label class="card row" style="cursor:pointer;margin-bottom:12px"><input type="checkbox" ${ONLY ? 'checked' : ''} onchange="onlyT()" style="width:26px;height:26px;flex:none"><b>👁 عرض الحاضرين فقط (إخفاء من لم يحضر حسب الفلتر)</b></label>`;
+  const secName = { c: () => S.set.course || 'مالايسع المسلم جهله', mq: () => MQ().name || 'الماهر بالقرآن', w: () => wn() };
+  window.vDs = function () {
+    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (MQ().name || 'الماهر')]], dsSec, 'dsSec_');
+    if (dsSec == 'mq') { if (mv == 'stu') mv = 'att'; return top + (mv == 'rep' ? onlyBar() : '') + vMq().replace(/<button[^>]*mvGo\('stu'\)[^>]*>[^<]*<\/button>/, '') }
+    if (dsSub == 'stu') dsSub = 'att';
+    return top + segH([['att', '✅ الحضور'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + (dsSub == 'rep' ? onlyBar() : '') + SUBS[dsSub]().replace(/اضغط:[^<]*/, 'اضغط على الاسم: ✓ حاضر ⇄ ✕ غائب');
+  };
+  window.stSec_ = v => { stSec = v; stq = ''; render() };
+  window.stq_ = v => { stq = v; const e = $('#stl'); if (e) e.innerHTML = stRows() };
+  function stRows() {
+    const L = stSec == 'c' ? S.stu : stSec == 'mq' ? MQ().stu : (S.wstu || []);
+    const f = ({ c: ['ren', 'del'], mq: ['mRen', 'mDel'], w: ['wRen', 'wDel'] })[stSec];
+    return L.filter(s => s.name.includes(stq)).map(s => `<div class="st"><b>${esc(s.name)}</b><button class="btn l" onclick="${f[0]}('${s.id}')">✏️</button><button class="btn r" onclick="${f[1]}('${s.id}')">🗑</button></div>`).join('') || '<div class="card" style="text-align:center">لا توجد أسماء</div>';
+  }
+  window.vStuHub = function () {
+    const cn = { c: S.stu.length, mq: MQ().stu.length, w: (S.wstu || []).length };
+    let h = segH([['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']], stSec, 'stSec_');
+    if (stSec == 'mq') { const M = MQ(); h += `<div class="card"><label>اسم المقرأة</label><input id="mn" value="${esc(M.name)}"><br><br><label>اسم المسجد</label><input id="mm" value="${esc(M.mosque)}"><br><br><button class="btn g" style="width:100%" onclick="mSet()">💾 حفظ</button></div>` }
+    return h + `<div class="card" style="text-align:center"><b>${esc(secName[stSec]())}: ${cn[stSec]} اسم</b></div><input placeholder="🔍 بحث عن اسم" value="${esc(stq)}" oninput="stq_(this.value)" style="margin-bottom:10px"><div id="stl">${stRows()}</div>`;
+  };
+  window.addK_ = v => { addKind = v; if (v == 'x' && addSec == 'w') addSec = 'c'; render() };
+  window.addS_ = v => { addSec = v; render() };
+  window.addGo = () => {
+    const names = $('#ab').value.split('\n').map(x => x.trim()).filter(Boolean);
+    const L = addSec == 'c' ? S.stu : addSec == 'mq' ? MQ().stu : (S.wstu = S.wstu || []);
+    let k = 0; names.forEach(n => { if (!L.some(s => s.name.trim() == n)) { L.push({ id: uid(), name: n }); k++ } });
+    save(); alert('تمت إضافة ' + k + ' اسم' + (names.length - k ? ' (وتخطي ' + (names.length - k) + ' مكرر)' : '') + ' إلى ' + secName[addSec]()); render();
+  };
+  window.addSesGo = () => { const d = $('#nd').value; if (!d) return; const ex = S.ses.some(s => s.date == d); addSes(); alert(ex ? 'هذا التاريخ مضاف من قبل' : 'تمت إضافة الدرس') };
+  window.mAddSGo = () => { const n0 = MQ().ses.length; mAddS(); alert(MQ().ses.length > n0 ? 'تمت إضافة الجلسة' : 'هذه الجلسة مضافة من قبل أو التاريخ ناقص') };
+  window.vAdd = function () {
+    const kinds = segH([['s', '👤 طالب جديد'], ['x', '📅 درس / جلسة جديدة']], addKind, 'addK_');
+    const secs = addKind == 's' ? [['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']] : [['c', '📅 مالايسع'], ['mq', '📗 الماهر']];
+    let body;
+    if (addKind == 's') body = `<textarea id="ab" placeholder="اكتب الأسماء، كل اسم في سطر"></textarea><button class="btn g" style="width:100%;margin-top:8px" onclick="addGo()">+ إضافة الأسماء إلى ${esc(secName[addSec]())}</button>`;
+    else if (addSec == 'mq') body = `<label>التاريخ الهجري (كما في الشيت)</label><input id="mh" placeholder="مثال: 9 جمادى الأولى 1448" style="margin-bottom:8px"><div class="row"><input type="date" id="md" value="${today()}"><button class="btn g" onclick="mAddSGo()">+ جلسة جديدة</button></div>`;
+    else body = `<div class="row"><input type="date" id="nd" value="${today()}"><button class="btn g" onclick="addSesGo()">+ درس جديد</button></div>`;
+    return kinds + `<div class="card"><b>إلى أي قسم؟</b>${segH(secs, addSec, 'addS_')}${body}</div>` + (addSec == 'w' && addKind == 's' ? '<div class="card" style="text-align:center;color:var(--mut)">أسابيع الورد (الجمعات) تُضاف تلقائيًا ولا تحتاج إضافة</div>' : '');
+  };
+  window.nav = function () {
+    const t = [['dash', '🏠', 'الرئيسية'], ['ds', '📚', 'دروسي'], ['wird', '📿', 'الورد المجمع'], ['stu', '👥', 'الطلاب'], ['add', '➕', 'إضافة'], ['set', '⚙️', 'الإعدادات']];
+    $('#nav').innerHTML = '<div class="br"><b>📖</b><span>دروسي</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
+  };
+  const oh4 = window.head;
+  window.head = function () {
+    oh4();
+    if (tab == 'stu') { $('#h1').textContent = 'الطلاب'; $('#h2').textContent = 'كل قسم وطلابه' }
+    if (tab == 'add') { $('#h1').textContent = 'إضافة'; $('#h2').textContent = 'طالب أو درس في القسم الذي تختاره' }
+  };
+  function cleanUp() {
+    const m = $('#main');
+    if (tab == 'wird') { const wb = $('#wbulk'); if (wb && wb.closest('.card')) wb.closest('.card').remove(); m.querySelectorAll('[onclick="wImp()"]').forEach(b => b.remove()) }
+    if (tab == 'ds' && dsSec == 'c') { const nd = $('#nd'); if (nd) { const row = nd.closest('.row'), card = row.parentElement; row.remove(); if (!card.children.length) card.remove() } }
+    if (tab == 'ds' && dsSec == 'mq') { const mh = $('#mh'); if (mh) { const card = mh.closest('.card'); const lb = card.querySelector('label'); if (lb) lb.remove(); mh.remove(); const md = $('#md'); if (md) md.closest('.row').remove(); if (!card.children.length) card.remove() } }
+  }
+  window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStuHub, add: vAdd, rep: vRep, set: vSet })[tab](); cleanUp() };
 })();
