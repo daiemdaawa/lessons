@@ -1,7 +1,7 @@
 // sections.js - مقرأة الماهر بالقرآن (قسم منفصل) + فلاتر الدورة (كتاب الزكاة / يوم محدد) + صور الحضور + حفظ بلمسة
 (function () {
   const ZK = '2026-08-22';
-  const SCOL = ['#f4c4c4', '#1e9e5a', '#f59e0b'];
+  const SCOL = ['#f4c4c4', '#1e9e5a', '#f59e0b', '#c9d1e0', '#eef1f6'];
   const st = document.createElement('style');
   st.textContent = '.seg{display:flex;gap:4px;background:var(--soft,#eef1f6);padding:4px;border-radius:14px;margin-bottom:12px}.seg button{flex:1;border:0;padding:11px 4px;border-radius:11px;background:transparent;font:inherit;font-weight:700;color:var(--mut,#6b7280);font-size:14px}.seg button.on{background:var(--card,#fff);color:var(--bl2,#1565d8);box-shadow:0 1px 6px #0002}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{border:0;border-radius:999px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;background:var(--soft,#eef1f6);color:var(--tx,#14213d)}.chips button.on{background:var(--bl2,#1565d8);color:#fff}';
   document.head.appendChild(st);
@@ -101,13 +101,23 @@
   // ---------- صورة قائمة (أسماء × جلسات) ----------
   function listImg(o) {
     const N = o.cols.length || 1, n = o.rows.length, W = 2480, F0 = 'Cairo,Tahoma,Arial', nmw = 720, stw = 330, rn = 90, R = W - 60;
-    const cw = Math.max(26, Math.min(150, (W - 120 - nmw - stw - rn) / N)), rot = N > 7 || cw < 120, hh = rot ? 270 : 150, top = 330, rh = 76, H = Math.max(1300, top + hh + (n + 1) * rh + 230);
+    const cw = Math.max(26, Math.min(150, (W - 120 - nmw - stw - rn) / N)), rot = N > 7 || cw < 120, hh = rot ? 270 : 150, PH = n ? 480 : 0, top = 330 + PH, rh = 76, H = Math.max(1300, top + hh + (n + 1) * rh + 230);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.direction = 'rtl';
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const g = x.createLinearGradient(0, 0, W, 300); g.addColorStop(0, S.set.color || '#0a3d91'); g.addColorStop(1, '#1565d8'); x.fillStyle = g; x.fillRect(0, 0, W, 300);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 84px ' + F0; x.fillText(o.T, W / 2, 130, W - 160); x.font = '48px ' + F0; x.fillText(o.sub, W / 2, 225, W - 160);
+    const WD = o.wird ? 'رفع' : 'حضر';
+    { const pb = 330 + PH - 24, pw = 640, gp = 40;
+      [[0, W / 2, 410, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 340, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 300, '#c77d3a', '🥉']].forEach(p => {
+        const r = o.rows[p[0]]; if (!r) return;
+        x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, pb - p[2], pw, p[2], [36, 36, 8, 8]); x.fill();
+        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '84px ' + F0; x.fillText(p[4], p[1], pb - p[2] + 100);
+        x.font = 'bold 54px ' + F0; x.fillText(r.n, p[1], pb - p[2] + 180, pw - 50);
+        x.font = '44px ' + F0; x.fillText(WD + ' ' + r.c + ' من أصل ' + o.tot, p[1], pb - p[2] + 245, pw - 50);
+        x.font = 'bold 44px ' + F0; x.fillText(r.p + '%', p[1], pb - p[2] + 305, pw - 50);
+      }); }
     const xs = R - rn - nmw, sx = xs - N * cw - stw, by = top + hh;
-    x.fillStyle = '#0a3d91'; x.font = 'bold 44px ' + F0; x.textAlign = 'center'; x.fillText('الاسم', xs + nmw / 2, by - 20); x.fillText('الحضور', sx + stw / 2, by - 20);
+    x.fillStyle = '#0a3d91'; x.font = 'bold 44px ' + F0; x.textAlign = 'center'; x.fillText('الاسم', xs + nmw / 2, by - 20); x.fillText(o.wird ? 'الرفع' : 'الحضور', sx + stw / 2, by - 20);
     o.cols.forEach((lb, j) => {
       const cx = xs - (j + .5) * cw; x.save(); x.fillStyle = '#0a3d91';
       if (rot) { x.translate(cx + 14, by - 12); x.rotate(-Math.PI / 2); x.textAlign = 'left'; x.font = `bold ${Math.min(40, Math.max(22, cw * .8))}px ${F0}`; x.fillText(lb, 0, 0, hh - 30) }
@@ -120,14 +130,14 @@
       x.fillStyle = '#6b7a99'; x.textAlign = 'center'; x.font = `bold ${rh * .45}px ${F0}`; x.fillText(i + 1, R - rn / 2, y + rh * .68);
       x.fillStyle = '#14213d'; x.textAlign = 'right'; x.font = `bold ${rh * .5}px ${F0}`; x.fillText(r.n, xs + nmw - 14, y + rh * .7, nmw - 30);
       r.m.forEach((v, j) => { x.fillStyle = SCOL[v]; x.beginPath(); x.roundRect(xs - (j + 1) * cw + 3, y + 6, cw - 6, rh - 12, 8); x.fill() });
-      x.fillStyle = '#14213d'; x.textAlign = 'center'; x.font = `bold ${rh * .46}px ${F0}`; x.fillText(r.c + '/' + o.tot, sx + stw * .34, y + rh * .68);
+      x.fillStyle = '#14213d'; x.textAlign = 'center'; x.font = `bold ${rh * .46}px ${F0}`; x.font = `bold ${rh * .38}px ${F0}`; x.fillText(WD + ' ' + r.c + ' من ' + o.tot, sx + stw * .36, y + rh * .67, stw * .62);
       x.fillStyle = '#d92d2d'; x.fillText(r.p + '%', sx + stw * .8, y + rh * .68);
     });
     const ty = by + n * rh; x.fillStyle = '#dfe8f7'; x.fillRect(60, ty, W - 120, rh);
-    x.fillStyle = '#0a3d91'; x.textAlign = 'right'; x.font = `bold ${rh * .5}px ${F0}`; x.fillText('عدد الحاضرين', xs + nmw - 14, ty + rh * .7);
+    x.fillStyle = '#0a3d91'; x.textAlign = 'right'; x.font = `bold ${rh * .5}px ${F0}`; x.fillText(o.wird ? 'عدد من رفع' : 'عدد الحاضرين', xs + nmw - 14, ty + rh * .7);
     (o.colTot || []).forEach((v, j) => { x.textAlign = 'center'; x.font = `bold ${Math.min(rh * .45, cw * .6)}px ${F0}`; x.fillText(v, xs - (j + .5) * cw, ty + rh * .68) });
     x.fillStyle = '#1e9e5a'; x.fillRect(0, H - 150, W, 150); x.font = 'bold 46px ' + F0; x.textAlign = 'right'; let lx = W - 120;
-    [['حاضر', SCOL[1]], ['متأخر', SCOL[2]], ['غائب', SCOL[0]]].forEach(t => { x.fillStyle = t[1]; x.fillRect(lx - 50, H - 105, 50, 50); x.fillStyle = '#fff'; x.fillText(t[0], lx - 70, H - 62); lx -= x.measureText(t[0]).width + 170 });
+    (o.wird ? [['رفع', SCOL[1]], ['لم يرفع', SCOL[0]], ['إجازة', SCOL[3]]] : [['حاضر', SCOL[1]], ['متأخر', SCOL[2]], ['غائب', SCOL[0]]]).forEach(t => { x.fillStyle = t[1]; x.fillRect(lx - 50, H - 105, 50, 50); x.fillStyle = '#fff'; x.fillText(t[0], lx - 70, H - 62); lx -= x.measureText(t[0]).width + 170 });
     x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '40px ' + F0; x.fillText(new Date().toLocaleDateString('ar-EG-u-nu-latn') + ' • ' + n + ' طالب • ' + o.tot + ' جلسة', 80, H - 62);
     $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» أو اضغط مطولاً عليها</p><img src="${c.toDataURL('image/png')}"><br><br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
     addSave();
@@ -143,6 +153,7 @@
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name == 'AbortError') return } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'حضور.png'; document.body.appendChild(a); a.click(); a.remove();
   }
+  window.sheetImg = function (o) { o.wird = /📿/.test(o.T || ''); listImg(o) };
   ['sheetImg', 'img'].forEach(nm => { const o = window[nm]; if (typeof o == 'function') window[nm] = function () { const r = o.apply(this, arguments); addSave(); return r } });
 
   // ---------- التنقل والعناوين ----------
