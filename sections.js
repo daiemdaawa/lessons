@@ -69,7 +69,7 @@
     const M = MQ(), ss = mfs().slice().sort((a, b) => a.date < b.date ? -1 : 1), r = mrank().filter(s => !only || s.c > 0);
     const lab = (!MF.a && !MF.b) ? 'كل الجلسات' : (MF.a && MF.a == MF.b) ? fd(MF.a) : 'من ' + (MF.a || '…') + ' إلى ' + (MF.b || '…');
     listImg({
-      T: '📗 ' + M.name, sub: M.mosque + ' • ' + lab + ' • ' + (only ? 'الحاضرون' : 'كل الطلاب'),
+      T: '📗 ' + M.name, sub: M.mosque + (((MF.a && MF.a != MF.b) || (!MF.a && MF.b)) ? ' • من ' + (MF.a || '…') + ' إلى ' + (MF.b || '…') : ''), line: (MF.a && MF.a == MF.b && ss[0]) ? mlab(ss[0]) + ' • حضر ' + M.stu.filter(s => (M.att[ss[0].id] || {})[s.id]).length + ' من أصل ' + M.stu.length : '',
       cols: ss.map(x => x.hl ? x.hl.replace(/\s*\d{4}\s*$/, '') : shortD(x.date)), tot: ss.length,
       colTot: ss.map(x => M.stu.filter(s => (M.att[x.id] || {})[s.id]).length),
       rows: r.map(s => ({ n: s.name, c: s.c, p: s.p, m: ss.map(x => (M.att[x.id] || {})[s.id] ? 1 : 0) }))
@@ -91,7 +91,7 @@
     const ss = fs().slice().sort((a, b) => a.date < b.date ? -1 : 1), r = rank().filter(s => !only || s.c > 0);
     const lab = (!F.a && !F.b) ? 'الدورة كاملة' : (F.a === ZK && !F.b) ? 'كتاب الزكاة (من 22/8/2026)' : (F.a && F.a == F.b) ? fd(F.a) : 'من ' + (F.a || '…') + ' إلى ' + (F.b || '…');
     listImg({
-      T: '📅 ' + S.set.course, sub: (S.set.mosque && S.set.mosque != 'اسم المسجد' ? S.set.mosque + ' • ' : '') + lab + ' • ' + (only ? 'الحاضرون' : 'كل الطلاب'),
+      T: '📅 ' + S.set.course, sub: (S.set.mosque && S.set.mosque != 'اسم المسجد' ? S.set.mosque : '') + ((F.a === ZK && !F.b) ? ' • شرح كتاب الزكاة' : ((F.a && F.a != F.b) || (!F.a && F.b)) ? ' • من ' + (F.a || '…') + ' إلى ' + (F.b || '…') : ''), line: (F.a && F.a == F.b && ss[0]) ? fd(F.a) + ' • حضر ' + S.stu.filter(s => (S.att[ss[0].id] || {})[s.id] === true).length + ' من أصل ' + S.stu.length : '',
       cols: ss.map(x => shortD(x.date)), tot: ss.length,
       colTot: ss.map(x => S.stu.filter(s => (S.att[x.id] || {})[s.id]).length),
       rows: r.map(s => ({ n: s.name, c: s.c, p: s.p, m: ss.map(x => { const v = (S.att[x.id] || {})[s.id]; return v === true ? 1 : v ? 2 : 0 }) }))
@@ -118,7 +118,7 @@
       x.fillStyle = '#fff'; x.textAlign = 'center';
       if (first) {
         x.font = 'bold 64px ' + F0; x.fillText(o.T, W / 2, 125, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 205, W - 120);
-        x.font = 'bold 36px ' + F0; x.fillText(WD + ' من أصل ' + o.tot + ' ' + (o.wird ? 'أسبوع' : 'جلسة') + ' حسب الفلتر', W / 2, 263, W - 120);
+        if (o.line) { x.font = 'bold 40px ' + F0; x.fillText(o.line, W / 2, 263, W - 120) }
         const pb = HH + PH - 30, pw = 480, gp = 30;
         [[0, W / 2, 450, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 380, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 340, '#c77d3a', '🥉']].forEach(p => {
           const r = o.rows[p[0]]; if (!r) return; const t = pb - p[2];
@@ -145,7 +145,7 @@
         x.fillStyle = '#14213d'; x.font = 'bold 38px ' + F0; x.fillText(WD + ' ' + r.c + ' من ' + o.tot, 435, y + 74, 330);
       });
       x.fillStyle = '#1e9e5a'; x.fillRect(0, H - 110, W, 110); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '34px ' + F0;
-      x.fillText('دروسي • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + ' • ' + n + ' اسم • ' + o.tot + (o.wird ? ' أسبوع' : ' جلسة') + (NP > 1 ? ' • صفحة ' + (pg + 1) + ' من ' + NP : ''), W / 2, H - 42);
+      x.fillText('دروسي • ' + new Date().toLocaleDateString('ar-EG-u-nu-latn') + (NP > 1 ? ' • صفحة ' + (pg + 1) + ' من ' + NP : ''), W / 2, H - 42);
       imgs.push(c.toDataURL('image/png'));
     }
     $('#ov').innerHTML = `<div class="md"><p>اضغط «حفظ الصورة» لتنزيل ${NP > 1 ? 'كل الصفحات' : 'الصورة'} على الجهاز</p>${imgs.map(s => `<img src="${s}" style="margin-bottom:12px">`).join('')}<br><button class="btn l" onclick="$('#ov').innerHTML=''">إغلاق</button></div>`;
