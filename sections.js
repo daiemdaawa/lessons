@@ -7,7 +7,10 @@
   document.head.appendChild(st);
 
   // ---------- مقرأة الماهر بالقرآن ----------
-  const MQ = () => { S.mq = S.mq || { name: 'الماهر بالقرآن', mosque: 'مسجد الصالحين', stu: [], ses: [], att: {} }; return S.mq; };
+  const XL = pre => (S.xc || []).map(x => ['x_' + x.id, pre + ' ' + x.name]);
+  const XK = () => (tab == 'ds' && String(dsSec).startsWith('x_')) ? dsSec : (tab == 'stu' && String(stSec).startsWith('x_')) ? stSec : (tab == 'add' && String(addSec).startsWith('x_')) ? addSec : null;
+  const realMQ = () => { S.mq = S.mq || { name: 'الماهر بالقرآن', mosque: 'مسجد الصالحين', stu: [], ses: [], att: {} }; return S.mq; };
+  const MQ = () => { const k = XK(); if (k) { const x = (S.xc || []).find(c => 'x_' + c.id == k); if (x) return x } S.mq = S.mq || { name: 'الماهر بالقرآن', mosque: 'مسجد الصالحين', stu: [], ses: [], att: {} }; return S.mq; };
   let mv = 'att', mcur = null, mqs = '', MF = { a: '', b: '' };
   const mfs = () => MQ().ses.filter(x => (!MF.a || x.date >= MF.a) && (!MF.b || x.date <= MF.b));
   const mlab = x => x.hl ? x.hl.replace(/\s*1448\s*$/, '') + ' • ' + shortD(x.date) + (x.ap ? '≈' : '') : fd(x.date);
@@ -40,7 +43,7 @@
   window.mTg = id => { const M = MQ(), a = M.att[mcur] = M.att[mcur] || {}; a[id] = !a[id]; save(); render() };
   window.mAll = v => { const M = MQ(), a = M.att[mcur] = {}; if (v) M.stu.forEach(s => a[s.id] = true); save(); render() };
   window.mAddS = () => {
-    const M = MQ(), d = $('#md').value, hl = ($('#mh').value || '').trim(); if (!d) return;
+    const M = MQ(), d = $('#md').value, hl = (($('#mh') || {}).value || '').trim(); if (!d) return;
     let x = M.ses.find(s => s.date == d); if (!x) { x = { id: uid(), date: d }; M.ses.push(x); M.att[x.id] = {} }
     if (hl) x.hl = hl; mcur = x.id; save(); render();
   };
@@ -123,7 +126,7 @@
         if (o.line) { x.font = 'bold 40px ' + F0; x.fillText(o.line, W / 2, 263, W - 120) }
         const pb = HH + PH - 30, pw = 480, gp = 30;
         [[0, W / 2, 450], [1, W / 2 + pw + gp, 380], [2, W / 2 - pw - gp, 340]].forEach(p => {
-          const r = o.rows[p[0]]; if (!r) return; p[3] = ['#f5b301', '#8d9bb5', '#c77d3a'][Math.min(r.g, 3) - 1]; p[4] = ['🥇', '🥈', '🥉'][Math.min(r.g, 3) - 1]; const t = pb - p[2];
+          const r = o.rows[p[0]]; if (!r) return; p[3] = ['#f5b301', '#8d9bb5', '#c77d3a'][p[0]]; p[4] = ['🥇', '🥈', '🥉'][p[0]]; const t = pb - p[2];
           x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, t, pw, p[2], [30, 30, 8, 8]); x.fill();
           x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '72px ' + F0; x.fillText(p[4], p[1], t + 90);
           x.font = 'bold 44px ' + F0; x.fillText(r.n, p[1], t + 158, pw - 40);
@@ -200,6 +203,7 @@
       + `<div class="sec-t">📚 دروسي</div><div class="tiles">`
       + tile('📅', C, S.stu.length + ' طالب • ' + S.ses.length + ' جلسة', 'att')
       + tile('📗', M.name || 'الماهر بالقرآن', M.stu.length + ' طالب • ' + M.ses.length + ' جلسة' + mosque, 'mq')
+      + (S.xc || []).map(x => tile('📘', x.name, x.stu.length + ' طالب • ' + x.ses.length + ' جلسة' + (x.mosque ? ' • ' + x.mosque : ''), 'x_' + x.id)).join('')
       + `</div><div class="sec-t">📿 الورد المجمع</div><div class="tiles">`
       + tile('📿', wn(), W + ' من الأعضاء', 'wird')
       + `</div><div class="sec-t">📊 نظرة على ${esc(C)}</div>` + od();
@@ -211,11 +215,11 @@
   let dsSec = 'c', dsSub = 'att';
   const SUBS = { att: () => vAtt(), stu: () => vStu(), rep: () => vRep() };
   const segH = (arr, cur, fn) => `<div class="seg">${arr.map(t => `<button class="${cur == t[0] ? 'on' : ''}" onclick="${fn}('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
-  window.dsSec_ = v => { dsSec = v; render() };
+  window.dsSec_ = v => { dsSec = v; mcur = null; MF = { a: '', b: '' }; render() };
   window.dsSub_ = v => { dsSub = v; render() };
-  window.go = function (t) { if (t == 'mq') { dsSec = 'mq'; tab = 'ds' } else if (SUBS[t]) { dsSec = 'c'; dsSub = t; tab = 'ds' } else tab = t; render() };
+  window.go = function (t) { if (String(t).startsWith('x_')) { dsSec = t; mcur = null; MF = { a: '', b: '' }; tab = 'ds' } else if (t == 'mq') { dsSec = 'mq'; tab = 'ds' } else if (SUBS[t]) { dsSec = 'c'; dsSub = t; tab = 'ds' } else tab = t; render() };
   window.vDs = function () {
-    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (MQ().name || 'الماهر')]], dsSec, 'dsSec_');
+    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (realMQ().name || 'الماهر')], ...XL('📘')], dsSec, 'dsSec_');
     if (dsSec == 'mq') return top + vMq();
     return top + segH([['att', '✅ الحضور'], ['stu', '👥 الطلاب'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + SUBS[dsSub]().replace(/اضغط:[^<]*/, 'اضغط على الاسم: ✓ حاضر ⇄ ✕ غائب');
   };
@@ -241,31 +245,32 @@
   mrank = function () { const r = omr.apply(this, arguments); return ONLY ? r.filter(s => s.c > 0) : r };
   window.onlyT = () => { ONLY = !ONLY; render() };
   const onlyBar = () => `<label class="card row" style="cursor:pointer;margin-bottom:12px"><input type="checkbox" ${ONLY ? 'checked' : ''} onchange="onlyT()" style="width:26px;height:26px;flex:none"><b>👁 عرض الحاضرين فقط (إخفاء من لم يحضر حسب الفلتر)</b></label>`;
-  const secName = { c: () => S.set.course || 'مالايسع المسلم جهله', mq: () => MQ().name || 'الماهر بالقرآن', w: () => wn() };
+  const secName = new Proxy({ c: () => S.set.course || 'مالايسع المسلم جهله', mq: () => realMQ().name || 'الماهر بالقرآن', w: () => wn() }, { get: (t, k) => t[k] || (() => MQ().name) });
   window.vDs = function () {
-    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (MQ().name || 'الماهر')]], dsSec, 'dsSec_');
-    if (dsSec == 'mq') { if (mv == 'stu') mv = 'att'; return top + (mv == 'rep' ? onlyBar() : '') + vMq().replace(/<button[^>]*mvGo\('stu'\)[^>]*>[^<]*<\/button>/, '') }
+    const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (realMQ().name || 'الماهر')], ...XL('📘')], dsSec, 'dsSec_');
+    if (dsSec == 'mq' || String(dsSec).startsWith('x_')) { if (mv == 'stu') mv = 'att'; return top + (mv == 'rep' ? onlyBar() : '') + vMq().replace(/<button[^>]*mvGo\('stu'\)[^>]*>[^<]*<\/button>/, '') }
     if (dsSub == 'stu') dsSub = 'att';
     return top + segH([['att', '✅ الحضور'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + (dsSub == 'rep' ? onlyBar() : '') + SUBS[dsSub]().replace(/اضغط:[^<]*/, 'اضغط على الاسم: ✓ حاضر ⇄ ✕ غائب');
   };
   window.stSec_ = v => { stSec = v; stq = ''; render() };
   window.stq_ = v => { stq = v; const e = $('#stl'); if (e) e.innerHTML = stRows() };
   function stRows() {
-    const L = stSec == 'c' ? S.stu : stSec == 'mq' ? MQ().stu : (S.wstu || []);
-    const f = ({ c: ['ren', 'del'], mq: ['mRen', 'mDel'], w: ['wRen', 'wDel'] })[stSec];
+    const L = stSec == 'c' ? S.stu : (stSec == 'mq' || String(stSec).startsWith('x_')) ? MQ().stu : (S.wstu || []);
+    const f = ({ c: ['ren', 'del'], mq: ['mRen', 'mDel'], w: ['wRen', 'wDel'] })[stSec] || ['mRen', 'mDel'];
     return L.filter(s => s.name.includes(stq)).map(s => `<div class="st"><b>${esc(s.name)}</b><button class="btn l" onclick="${f[0]}('${s.id}')">✏️</button><button class="btn r" onclick="${f[1]}('${s.id}')">🗑</button></div>`).join('') || '<div class="card" style="text-align:center">لا توجد أسماء</div>';
   }
   window.vStuHub = function () {
-    const cn = { c: S.stu.length, mq: MQ().stu.length, w: (S.wstu || []).length };
-    let h = segH([['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']], stSec, 'stSec_');
-    if (stSec == 'mq') { const M = MQ(); h += `<div class="card"><label>اسم المقرأة</label><input id="mn" value="${esc(M.name)}"><br><br><label>اسم المسجد</label><input id="mm" value="${esc(M.mosque)}"><br><br><button class="btn g" style="width:100%" onclick="mSet()">💾 حفظ</button></div>` }
+    const cn = { c: S.stu.length, mq: realMQ().stu.length, w: (S.wstu || []).length };
+    if (String(stSec).startsWith('x_')) cn[stSec] = MQ().stu.length;
+    let h = segH([['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ...XL('📘'), ['w', '📿 الورد']], stSec, 'stSec_');
+    if (stSec == 'mq' || String(stSec).startsWith('x_')) { const M = MQ(); h += `<div class="card"><label>اسم المقرأة</label><input id="mn" value="${esc(M.name)}"><br><br><label>اسم المسجد</label><input id="mm" value="${esc(M.mosque)}"><br><br><button class="btn g" style="width:100%" onclick="mSet()">💾 حفظ</button></div>` }
     return h + `<div class="card" style="text-align:center"><b>${esc(secName[stSec]())}: ${cn[stSec]} اسم</b></div><input placeholder="🔍 بحث عن اسم" value="${esc(stq)}" oninput="stq_(this.value)" style="margin-bottom:10px"><div id="stl">${stRows()}</div>`;
   };
   window.addK_ = v => { addKind = v; if (v == 'x' && addSec == 'w') addSec = 'c'; render() };
   window.addS_ = v => { addSec = v; render() };
   window.addGo = () => {
     const names = $('#ab').value.split('\n').map(x => x.trim()).filter(Boolean);
-    const L = addSec == 'c' ? S.stu : addSec == 'mq' ? MQ().stu : (S.wstu = S.wstu || []);
+    const L = addSec == 'c' ? S.stu : (addSec == 'mq' || String(addSec).startsWith('x_')) ? MQ().stu : (S.wstu = S.wstu || []);
     let k = 0; names.forEach(n => { if (!L.some(s => s.name.trim() == n)) { L.push({ id: uid(), name: n }); k++ } });
     save(); alert('تمت إضافة ' + k + ' اسم' + (names.length - k ? ' (وتخطي ' + (names.length - k) + ' مكرر)' : '') + ' إلى ' + secName[addSec]()); render();
   };
@@ -279,10 +284,10 @@
   window.mAddSGo = () => { const n0 = MQ().ses.length; mAddS(); alert(MQ().ses.length > n0 ? 'تمت إضافة الجلسة' : 'هذه الجلسة مضافة من قبل أو التاريخ ناقص') };
   window.vAdd = function () {
     addKind = 'x'; const kinds = '';
-    const secs = addKind == 's' ? [['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']] : [['c', '📅 مالايسع'], ['mq', '📗 الماهر']];
+    const secs = addKind == 's' ? [['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']] : [['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ...XL('📘')];
     let body;
     if (addKind == 's') body = `<textarea id="ab" placeholder="اكتب الأسماء، كل اسم في سطر"></textarea><button class="btn g" style="width:100%;margin-top:8px" onclick="addGo()">+ إضافة الأسماء إلى ${esc(secName[addSec]())}</button>`;
-    else if (addSec == 'mq') body = `<label>التاريخ الهجري (كما في الشيت)</label><input id="mh" placeholder="مثال: 9 جمادى الأولى 1448" style="margin-bottom:8px"><div class="row"><input type="date" id="md" value="${today()}"><button class="btn g" onclick="mAddSGo()">+ جلسة جديدة</button></div>`;
+    else if (addSec == 'mq' || String(addSec).startsWith('x_')) body = `<label>التاريخ الهجري (كما في الشيت)</label><input id="mh" placeholder="مثال: 9 جمادى الأولى 1448" style="margin-bottom:8px"><div class="row"><input type="date" id="md" value="${today()}"><button class="btn g" onclick="mAddSGo()">+ جلسة جديدة</button></div>`;
     else body = `<div class="row"><input type="date" id="nd" value="${today()}"><button class="btn g" onclick="addSesGo()">+ درس جديد</button></div>`;
     return kinds + `<div class="card"><b>إلى أي قسم؟</b>${segH(secs, addSec, 'addS_')}${body}</div>` + (addSec == 'w' && addKind == 's' ? '<div class="card" style="text-align:center;color:var(--mut)">أسابيع الورد (الجمعات) تُضاف تلقائيًا ولا تحتاج إضافة</div>' : '');
   };
@@ -290,6 +295,15 @@
     const t = [['dash', '🏠', 'الرئيسية'], ['ds', '📚', 'دروسي'], ['wird', '📿', 'الورد المجمع'], ['stu', '👥', 'الطلاب'], ['add', '➕', 'إضافة دورة'], ['set', '⚙️', 'الإعدادات']];
     $('#nav').innerHTML = '<div class="br"><b>📖</b><span>دروسي</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
   };
+  window.xcNew = () => {
+    const n = ($('#xn').value || '').trim(), m = ($('#xm').value || '').trim(); if (!n) { alert('اكتب اسم الدورة'); return }
+    S.xc = S.xc || []; if (S.xc.some(c => c.name.trim() == n)) { alert('يوجد دورة بنفس الاسم'); return }
+    const x = { id: uid(), name: n, mosque: m, stu: [], ses: [], att: {} }; S.xc.push(x); save(); addSec = 'x_' + x.id; alert('تم إنشاء الدورة، تجدها في دروسي والطلاب والرئيسية'); render();
+  };
+  const ovAdd = window.vAdd;
+  window.vAdd = function () { return ovAdd() + `<div class="card"><b>🆕 دورة جديدة</b><br><br><label>اسم الدورة</label><input id="xn" placeholder="مثال: دورة التجويد"><br><br><label>اسم المسجد</label><input id="xm" placeholder="مثال: مسجد النور"><br><br><button class="btn g" style="width:100%" onclick="xcNew()">➕ إنشاء الدورة</button></div>` };
+  const ohx = window.head;
+  window.head = function () { ohx(); if (tab == 'ds' && String(dsSec).startsWith('x_')) { const M = MQ(); $('#h1').textContent = M.name; $('#h2').textContent = M.mosque || 'دروسي' } };
   const oh4 = window.head;
   window.head = function () {
     oh4();
@@ -300,7 +314,7 @@
     const m = $('#main');
     if (tab == 'wird') { const wb = $('#wbulk'); if (wb && wb.closest('.card')) wb.closest('.card').remove(); m.querySelectorAll('[onclick="wImp()"]').forEach(b => b.remove()) }
     if (tab == 'ds' && dsSec == 'c') { const nd = $('#nd'); if (nd) { const row = nd.closest('.row'), card = row.parentElement; row.remove(); if (!card.children.length) card.remove() } }
-    if (tab == 'ds' && dsSec == 'mq') { const mh = $('#mh'); if (mh) { const card = mh.closest('.card'); const lb = card.querySelector('label'); if (lb) lb.remove(); mh.remove(); const md = $('#md'); if (md) md.closest('.row').remove(); if (!card.children.length) card.remove() } }
+    if (tab == 'ds' && (dsSec == 'mq' || String(dsSec).startsWith('x_'))) { const mh = $('#mh'); if (mh) { const card = mh.closest('.card'); const lb = card.querySelector('label'); if (lb) lb.remove(); mh.remove(); const md = $('#md'); if (md) md.closest('.row').remove(); if (!card.children.length) card.remove() } }
   }
   window.render = function () { head(); nav(); $('#main').innerHTML = ({ dash: vDash, ds: vDs, wird: vWird, mq: vMq, att: vAtt, stu: vStuHub, add: vAdd, rep: vRep, set: vSet })[tab](); cleanUp() };
 })();
