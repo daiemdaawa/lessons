@@ -186,7 +186,7 @@
   window.vDs = function () {
     const top = segH([['c', '📅 ' + (S.set.course || 'الدورة')], ['mq', '📗 ' + (MQ().name || 'الماهر')]], dsSec, 'dsSec_');
     if (dsSec == 'mq') return top + vMq();
-    return top + segH([['att', '✅ الحضور'], ['stu', '👥 الطلاب'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + SUBS[dsSub]();
+    return top + segH([['att', '✅ الحضور'], ['stu', '👥 الطلاب'], ['rep', '📊 التقارير']], dsSub, 'dsSub_') + SUBS[dsSub]().replace(/اضغط:[^<]*/, 'اضغط على الاسم: ✓ حاضر ⇄ ✕ غائب');
   };
   window.tg = function (id) { const a = S.att[cur] = S.att[cur] || {}; a[id] = a[id] !== true; save(); render() };
   window.nav = function () {
