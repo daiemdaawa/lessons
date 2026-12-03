@@ -277,14 +277,14 @@
     return kinds + `<div class="card"><b>إلى أي قسم؟</b>${segH(secs, addSec, 'addS_')}${body}</div>` + (addSec == 'w' && addKind == 's' ? '<div class="card" style="text-align:center;color:var(--mut)">أسابيع الورد (الجمعات) تُضاف تلقائيًا ولا تحتاج إضافة</div>' : '');
   };
   window.nav = function () {
-    const t = [['dash', '🏠', 'الرئيسية'], ['ds', '📚', 'دروسي'], ['wird', '📿', 'الورد المجمع'], ['stu', '👥', 'الطلاب'], ['add', '➕', 'إضافة'], ['set', '⚙️', 'الإعدادات']];
+    const t = [['dash', '🏠', 'الرئيسية'], ['ds', '📚', 'دروسي'], ['wird', '📿', 'الورد المجمع'], ['stu', '👥', 'الطلاب'], ['add', '➕', 'إضافة دورة'], ['set', '⚙️', 'الإعدادات']];
     $('#nav').innerHTML = '<div class="br"><b>📖</b><span>دروسي</span></div>' + t.map(x => `<button class="${tab == x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('');
   };
   const oh4 = window.head;
   window.head = function () {
     oh4();
     if (tab == 'stu') { $('#h1').textContent = 'الطلاب'; $('#h2').textContent = 'كل قسم وطلابه' }
-    if (tab == 'add') { $('#h1').textContent = 'إضافة'; $('#h2').textContent = 'طالب أو درس في القسم الذي تختاره' }
+    if (tab == 'add') { $('#h1').textContent = 'إضافة دورة'; $('#h2').textContent = 'طالب أو درس في القسم الذي تختاره' }
   };
   function cleanUp() {
     const m = $('#main');
