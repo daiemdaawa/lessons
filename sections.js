@@ -101,14 +101,14 @@
   // ---------- صورة قائمة (أسماء × جلسات) ----------
   function listImg(o) {
     const N = o.cols.length || 1, n = o.rows.length, W = 2480, F0 = 'Cairo,Tahoma,Arial', nmw = 720, stw = 330, rn = 90, R = W - 60;
-    const cw = Math.max(26, Math.min(150, (W - 120 - nmw - stw - rn) / N)), rot = N > 7 || cw < 120, hh = rot ? 270 : 150, PH = n ? 480 : 0, top = 330 + PH, rh = 76, H = Math.max(1300, top + hh + (n + 1) * rh + 230);
+    const cw = Math.max(26, Math.min(150, (W - 120 - nmw - stw - rn) / N)), rot = N > 7 || cw < 120, hh = rot ? 270 : 150, PH = n ? 580 : 0, top = 330 + PH, rh = 76, H = Math.max(1300, top + hh + (n + 1) * rh + 230);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.direction = 'rtl';
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const g = x.createLinearGradient(0, 0, W, 300); g.addColorStop(0, S.set.color || '#0a3d91'); g.addColorStop(1, '#1565d8'); x.fillStyle = g; x.fillRect(0, 0, W, 300);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 84px ' + F0; x.fillText(o.T, W / 2, 130, W - 160); x.font = '48px ' + F0; x.fillText(o.sub, W / 2, 225, W - 160);
     const WD = o.wird ? 'رفع' : 'حضر';
     { const pb = 330 + PH - 24, pw = 640, gp = 40;
-      [[0, W / 2, 410, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 340, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 300, '#c77d3a', '🥉']].forEach(p => {
+      [[0, W / 2, 500, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 430, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 380, '#c77d3a', '🥉']].forEach(p => {
         const r = o.rows[p[0]]; if (!r) return;
         x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, pb - p[2], pw, p[2], [36, 36, 8, 8]); x.fill();
         x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '84px ' + F0; x.fillText(p[4], p[1], pb - p[2] + 100);
