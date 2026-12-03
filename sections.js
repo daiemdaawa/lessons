@@ -108,6 +108,8 @@
     return 'كل خطوة تُحسب لك، ننتظرك 🤍';
   }
   function listImg(o) {
+    const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+    { let g = 0, last = null, first = {}; o.rows.forEach((r, i) => { if (last === null || r.c !== last) { g++; last = r.c; first[g] = i } r.g = g; r.dup = r.c > 0 && first[g] !== i; r.lab = g <= 10 ? ORD[g - 1] : 'المركز ' + g; r.tl = r.lab + (r.dup ? ' مكرر' : '') }) }
     const n = o.rows.length, W = 1600, F0 = 'Tahoma,Arial', rh = 124, PER = 15, R = W - 50, WD = o.wird ? 'رفع' : 'حضر', NP = Math.max(1, Math.ceil(n / PER)), imgs = [];
     for (let pg = 0; pg < NP; pg++) {
       const rows = o.rows.slice(pg * PER, (pg + 1) * PER), first = pg == 0, HH = first ? 300 : 190, PH = first && n ? 540 : 0, H = HH + PH + rows.length * rh + 110;
@@ -120,13 +122,14 @@
         x.font = 'bold 64px ' + F0; x.fillText(o.T, W / 2, 125, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 205, W - 120);
         if (o.line) { x.font = 'bold 40px ' + F0; x.fillText(o.line, W / 2, 263, W - 120) }
         const pb = HH + PH - 30, pw = 480, gp = 30;
-        [[0, W / 2, 450, '#f5b301', '🥇'], [1, W / 2 + pw + gp, 380, '#8d9bb5', '🥈'], [2, W / 2 - pw - gp, 340, '#c77d3a', '🥉']].forEach(p => {
-          const r = o.rows[p[0]]; if (!r) return; const t = pb - p[2];
+        [[0, W / 2, 450], [1, W / 2 + pw + gp, 380], [2, W / 2 - pw - gp, 340]].forEach(p => {
+          const r = o.rows[p[0]]; if (!r) return; p[3] = ['#f5b301', '#8d9bb5', '#c77d3a'][Math.min(r.g, 3) - 1]; p[4] = ['🥇', '🥈', '🥉'][Math.min(r.g, 3) - 1]; const t = pb - p[2];
           x.fillStyle = p[3]; x.beginPath(); x.roundRect(p[1] - pw / 2, t, pw, p[2], [30, 30, 8, 8]); x.fill();
           x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '72px ' + F0; x.fillText(p[4], p[1], t + 90);
           x.font = 'bold 44px ' + F0; x.fillText(r.n, p[1], t + 158, pw - 40);
-          x.font = '36px ' + F0; x.fillText(WD + ' ' + r.c + ' من أصل ' + o.tot, p[1], t + 215, pw - 40);
-          x.font = 'bold 38px ' + F0; x.fillText(r.p + '%', p[1], t + 270, pw - 40);
+          x.font = 'bold 34px ' + F0; x.fillText(r.tl, p[1], t + 205, pw - 40);
+          x.font = '36px ' + F0; x.fillText(WD + ' ' + r.c + ' من أصل ' + o.tot, p[1], t + 255, pw - 40);
+          x.font = 'bold 38px ' + F0; x.fillText(r.p + '%', p[1], t + 305, pw - 40);
         });
       } else {
         x.font = 'bold 56px ' + F0; x.fillText(o.T, W / 2, 85, W - 120); x.font = '38px ' + F0; x.fillText(o.sub, W / 2, 140, W - 120);
@@ -137,9 +140,9 @@
         const y = top + i * rh, col = r.p >= 75 ? '#1e9e5a' : r.p >= 40 ? '#f59e0b' : '#d92d2d';
         if (i % 2 == 0) { x.fillStyle = '#eef3fc'; x.fillRect(30, y, W - 60, rh) }
         x.fillStyle = '#0a3d91'; x.beginPath(); x.arc(R - 36, y + rh / 2, 32, 0, 7); x.fill();
-        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 32px ' + F0; x.fillText(pg * PER + i + 1, R - 36, y + rh / 2 + 11);
+        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 32px ' + F0; x.fillText(r.g, R - 36, y + rh / 2 + 11);
         x.fillStyle = '#14213d'; x.textAlign = 'right'; x.font = 'bold 44px ' + F0; x.fillText(r.n, R - 96, y + 55, 780);
-        x.fillStyle = col; x.font = '31px ' + F0; x.fillText(phrase(r.p, r.c, o.wird), R - 96, y + 100, 780);
+        x.fillStyle = col; x.font = '31px ' + F0; x.fillText((r.dup ? r.tl + ' • ' : '') + phrase(r.p, r.c, o.wird), R - 96, y + 100, 780);
         x.fillStyle = col; x.beginPath(); x.roundRect(60, y + 28, 190, 68, 34); x.fill();
         x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 36px ' + F0; x.fillText(r.p + '%', 155, y + 74);
         x.fillStyle = '#14213d'; x.font = 'bold 38px ' + F0; x.fillText(WD + ' ' + r.c + ' من ' + o.tot, 435, y + 74, 330);
@@ -268,7 +271,7 @@
   window.addSesGo = () => { const d = $('#nd').value; if (!d) return; const ex = S.ses.some(s => s.date == d); addSes(); alert(ex ? 'هذا التاريخ مضاف من قبل' : 'تمت إضافة الدرس') };
   window.mAddSGo = () => { const n0 = MQ().ses.length; mAddS(); alert(MQ().ses.length > n0 ? 'تمت إضافة الجلسة' : 'هذه الجلسة مضافة من قبل أو التاريخ ناقص') };
   window.vAdd = function () {
-    const kinds = segH([['s', '👤 طالب جديد'], ['x', '📅 درس / جلسة جديدة']], addKind, 'addK_');
+    addKind = 'x'; const kinds = '';
     const secs = addKind == 's' ? [['c', '📅 مالايسع'], ['mq', '📗 الماهر'], ['w', '📿 الورد']] : [['c', '📅 مالايسع'], ['mq', '📗 الماهر']];
     let body;
     if (addKind == 's') body = `<textarea id="ab" placeholder="اكتب الأسماء، كل اسم في سطر"></textarea><button class="btn g" style="width:100%;margin-top:8px" onclick="addGo()">+ إضافة الأسماء إلى ${esc(secName[addSec]())}</button>`;
@@ -284,7 +287,7 @@
   window.head = function () {
     oh4();
     if (tab == 'stu') { $('#h1').textContent = 'الطلاب'; $('#h2').textContent = 'كل قسم وطلابه' }
-    if (tab == 'add') { $('#h1').textContent = 'إضافة دورة'; $('#h2').textContent = 'طالب أو درس في القسم الذي تختاره' }
+    if (tab == 'add') { $('#h1').textContent = 'إضافة دورة'; $('#h2').textContent = 'درس أو جلسة جديدة في القسم الذي تختاره' }
   };
   function cleanUp() {
     const m = $('#main');
